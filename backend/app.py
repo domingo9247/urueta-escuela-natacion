@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+import tempfile
 from datetime import date, datetime
 from pathlib import Path
 
@@ -11,8 +12,10 @@ from openpyxl import load_workbook
 
 
 BASE_DIR = Path(__file__).resolve().parent
-if os.getenv("VERCEL"):
-    DATABASE = Path("/tmp") / "urueta.sqlite"
+if os.getenv("URUETA_DATABASE_PATH"):
+    DATABASE = Path(os.getenv("URUETA_DATABASE_PATH", ""))
+elif os.getenv("VERCEL") or os.getenv("AWS_LAMBDA_FUNCTION_NAME") or os.name != "nt":
+    DATABASE = Path(tempfile.gettempdir()) / "urueta.sqlite"
 else:
     DATABASE = BASE_DIR / "instance" / "urueta.sqlite"
 

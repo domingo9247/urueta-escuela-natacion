@@ -6,7 +6,7 @@
       "routePrefix": "/"
     },
     "backend": {
-      "entrypoint": "api/index.py",
+      "entrypoint": "backend",
       "framework": "flask",
       "routePrefix": "/api"
     }
