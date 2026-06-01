@@ -22,6 +22,7 @@ def create_app() -> Flask:
     CORS(app)
     app.config["DATABASE"] = str(DATABASE)
     DATABASE.parent.mkdir(parents=True, exist_ok=True)
+    app.wsgi_app = ApiPrefixMiddleware(app.wsgi_app)
 
     with app.app_context():
         init_db()
@@ -268,6 +269,17 @@ def get_db() -> sqlite3.Connection:
         g.db = sqlite3.connect(DATABASE)
         g.db.row_factory = sqlite3.Row
     return g.db
+
+
+class ApiPrefixMiddleware:
+    def __init__(self, app):
+        self.app = app
+
+    def __call__(self, environ, start_response):
+        path = environ.get("PATH_INFO", "")
+        if path and not path.startswith("/api"):
+            environ["PATH_INFO"] = f"/api{path}"
+        return self.app(environ, start_response)
 
 
 def init_db() -> None:
